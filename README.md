@@ -1,36 +1,116 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Repo Explorer
+
+A simple and fast GitHub repository discovery app built with Next.js App Router.
+
+Search for repositories by keyword and view the top results sorted by stars.
+
+## Features
+
+- Server-rendered repository search using GitHub Search API
+- Query-driven search (`?q=...`) for shareable URLs
+- Top 10 repositories sorted by stars
+- Basic repository cards with:
+  - Full name
+  - Description
+  - Star count
+  - Fork count
+  - External GitHub link
+- Cached API responses with incremental revalidation (60 seconds)
+
+## Tech Stack
+
+- Next.js 16 (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- ESLint 9
+
+## Project Structure
+
+```text
+app/
+	components/
+		RepoCard.tsx      # UI for a single repository result
+		SearchBar.tsx     # Client component for updating the query string
+	globals.css         # Global styles + Tailwind import
+	layout.tsx          # Root HTML layout and font setup
+	page.tsx            # Server component: fetches and renders repository results
+public/               # Static assets
+```
+
+## How It Works
+
+1. `app/components/SearchBar.tsx` updates the URL query parameter (`q`) via Next.js navigation.
+2. `app/page.tsx` reads `searchParams`, defaults to `React Js`, and fetches from:
+
+   `https://api.github.com/search/repositories?q=<query>&sort=stars&order=desc&per_page=10`
+
+3. Results are cached by Next.js with `revalidate: 60`.
+4. Each repository is rendered using `RepoCard`.
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 20+
+- npm (or another package manager)
+
+### Installation
+
+```bash
+npm install
+```
+
+### Run in Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Production Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+### Lint
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run lint
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `npm run dev` - Start development server
+- `npm run build` - Build production bundle
+- `npm run start` - Start production server
+- `npm run lint` - Run ESLint
 
-## Deploy on Vercel
+## API and Rate Limits
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The app currently calls the public GitHub API without authentication.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Unauthenticated requests are rate-limited and may fail under heavy usage.
+- For higher limits, add authenticated requests (for example with a GitHub token) in `app/page.tsx`.
+
+## Known Limitations
+
+- No loading/skeleton UI for searches
+- No explicit empty-state UI for no matches
+- No pagination beyond the first 10 results
+- Error handling is basic (`throw new Error` on non-OK response)
+
+## Suggested Improvements
+
+- Add a dedicated error boundary (`error.tsx`) and loading state (`loading.tsx`)
+- Add query validation and input sanitization
+- Support pagination or infinite scroll
+- Add tests for `SearchBar` and `RepoCard`
+- Improve metadata in `app/layout.tsx` for SEO/social previews
+
+## License
+
+No license file is currently defined in this repository.
